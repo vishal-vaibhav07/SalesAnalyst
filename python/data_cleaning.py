@@ -23,7 +23,6 @@ def load_data(path: str) -> pd.DataFrame:
 
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
 
-    # 1. Standardize column names
     df.columns = (
         df.columns.str.strip()
                   .str.lower()
@@ -31,26 +30,26 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
                   .str.replace("-", "_")
     )
 
-    # 2. Parse dates
+    # Parse dates
     df["order_date"] = pd.to_datetime(df["order_date"], dayfirst=False)
     df["ship_date"]  = pd.to_datetime(df["ship_date"],  dayfirst=False)
 
-    # 3. Drop duplicates
+    #Drop duplicates
     before = len(df)
     df.drop_duplicates(subset=["order_id", "product_id"], inplace=True)
     print(f"Removed {before - len(df)} duplicate rows")
 
-    # 4. Handle nulls
+    #Handle nulls
     df.dropna(subset=["sales", "profit", "order_date"], inplace=True)
     df["postal_code"].fillna("00000", inplace=True)
 
-    # 5. Fix data types
+    #Fix data types
     df["sales"]    = pd.to_numeric(df["sales"],    errors="coerce").abs()
     df["profit"]   = pd.to_numeric(df["profit"],   errors="coerce")
     df["quantity"] = pd.to_numeric(df["quantity"], errors="coerce").astype(int)
     df["discount"] = pd.to_numeric(df["discount"], errors="coerce").clip(0, 1)
 
-    # 6. Derived columns
+    #Derived columns
     df["order_year"]    = df["order_date"].dt.year
     df["order_month"]   = df["order_date"].dt.month
     df["order_quarter"] = df["order_date"].dt.to_period("Q").astype(str)
@@ -59,7 +58,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df["profit_margin"] = df["profit_margin"].round(4)
     df["shipping_days"] = (df["ship_date"] - df["order_date"]).dt.days
 
-    # 7. Standardize text fields
+    #Standardize text fields
     for col in ["region", "category", "sub_category", "segment", "ship_mode"]:
         if col in df.columns:
             df[col] = df[col].str.strip().str.title()
